@@ -19,7 +19,7 @@ require Dumbbench::Result;
 require Dumbbench::Stats;
 require Dumbbench::Instance;
 
-use Params::Util '_INSTANCE';
+use Params::SomeUtil '_INSTANCE';
 
 use Class::XSAccessor {
   getters => [qw(
