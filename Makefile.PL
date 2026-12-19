@@ -90,7 +90,7 @@ my %WriteMakefile = (
 		'Devel::CheckOS'    => '0',
 		'JSON::PP'          => '0',
 		'Number::WithError' => '1.00',
-		'Params::Util'      => '0',
+		'Params::SomeUtil'  => '0',
 		'parent'            => '0',
 		'Statistics::CaseResampling' => '1.10',
 		# Time::HiRes::clock_gettime() for Windows was implemented in 1.9764
