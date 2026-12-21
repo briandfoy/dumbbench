@@ -19,8 +19,6 @@ require Dumbbench::Result;
 require Dumbbench::Stats;
 require Dumbbench::Instance;
 
-use Params::SomeUtil '_INSTANCE';
-
 use Class::XSAccessor {
   getters => [qw(
     target_rel_precision
