@@ -293,9 +293,11 @@ sub _rate_str {
   my $before_radix = length(int($per_sec->raw_number));
   # FIXME: not clear if this makes sense. Need to revisit later in a day.
   #$before_radix = 0 if int($per_sec->raw_number) == 0;
-  $digit = $before_radix - $digit;
+  $digit = defined($digit) ? ($before_radix - $digit) : $before_radix;
   my $ps_format = "%${digit}g";
-  my $ps_string = sprintf("$ps_format +- $ps_format", $per_sec->number*1., $per_sec->error->[0]);
+  my $err = $per_sec->error->[0];
+  $err = 0 unless defined $err;
+  my $ps_string = sprintf("$ps_format +- $ps_format", $per_sec->number*1., $err);
   return $ps_string;
 }
 

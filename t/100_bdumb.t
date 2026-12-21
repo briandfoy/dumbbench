@@ -1,6 +1,6 @@
 use strict;
 use warnings;
-use Test::More tests => 27;
+use Test::More tests => 28;
 use Benchmark::Dumb qw/:all/;
 use Capture::Tiny qw/capture/;
 
@@ -17,7 +17,14 @@ can_ok($obj, 'timediff');
 can_ok($obj, 'timestr');
 can_ok($obj, 'name');
 
-ok($obj->timestr =~ /wallclock/); # err, yeah. Need a better test
+my @timestr_warns;
+my $timestr;
+{
+  local $SIG{__WARN__} = sub { push @timestr_warns, @_ };
+  $timestr = $obj->timestr;
+}
+ok($timestr =~ /wallclock/, 'timestr formats wallclock');
+is(scalar(@timestr_warns), 0, 'timestr emits no warnings when uncertainty is zero');
 
 # don't do this at home.
 my $first = $obj->_new(
