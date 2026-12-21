@@ -1,0 +1,81 @@
+# Test on FreeBSD. GitHub doesn't have FreeBSD runners, so this starts a
+# FreeBSD virtual machine on an Ubuntu runner.
+# https://github.com/vmactions/freebsd-vm
+#
+# Based in part on the PerlPowerTools workflow by samuel-k-hu
+# https://github.com/briandfoy/PerlPowerTools/pull/1026
+---
+name: freebsd
+
+# https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/using-concurrency
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref || github.run_id }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+on:
+    push:
+        branches:
+            - '**'
+            - '!**appveyor**'
+            - '!**circleci**'
+            - '!**linux**'
+            - '!**macos**'
+            - '!**notest**'
+            - '!**release**'
+            - '!**windows**'
+        tags-ignore:
+            # I tag release pushes but those should have already been tested
+            - 'release-*'
+        paths-ignore:
+            # list all the files which are irrelevant to the tests
+            # non-code, support files, docs, etc
+            - '.appveyor.yml'
+            - '.circleci'
+            - '.gitattributes'
+            - '.github/workflows/linux.yml'
+            - '.github/workflows/macos.yml'
+            - '.github/workflows/release.yml'
+            - '.github/workflows/windows.yml'
+            - '.github/workflows/xs-ci.yml'
+            - '.gitignore'
+            - '.releaserc'
+            - 'Changes'
+            - 'LICENSE'
+            - 'README.pod'
+            - 'README.md'
+            - 'SECURITY.md'
+    pull_request:
+
+jobs:
+    perl:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                # the latest point release in each series
+                freebsd-version: [ '14', '15' ]
+        steps:
+            - uses: actions/checkout@v5
+            - name: Run tests
+              uses: vmactions/freebsd-vm@v1
+              with:
+                release: ${{ matrix.freebsd-version }}
+                copyback: false
+                prepare: |
+                  export ASSUME_ALWAYS_YES=yes
+                  pkg bootstrap -f
+                  pkg update -f
+                  pkg install perl5 p5-App-cpanminus
+# Everything in "run" happens inside the virtual machine. Install the
+# dependencies without testing them, as in the other workflows.
+                run: |
+                  set -e
+                  uname -a
+                  perl -V
+                  cpanm --notest --installdeps .
+                  perl Makefile.PL
+                  make
+                  make test
