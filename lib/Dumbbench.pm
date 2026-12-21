@@ -6,7 +6,7 @@ use Config ();
 use Scalar::Util ();
 use Time::HiRes ();
 
-our $VERSION = '0.600';
+our $VERSION = '6.001';
 
 require Exporter;
 our @ISA = qw(Exporter);
