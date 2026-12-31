@@ -1,6 +1,17 @@
 Revision history for Perl module Dumbbench
 
-0.601 Not Released
+0.602 Not Released
+	* Go back to 0.x version numbers. The previous release, 6.001,
+	  should have been 0.601.
+	* Fix an undefined value warning in Benchmark::Dumb when the
+	  uncertainty is zero, such as with timeit(1, ...) (Steffen Mueller)
+	* "make clean" removes only the distribution files and directories
+	  that have a version number in their names
+	* Use the first non-empty value of LC_ALL, LC_CTYPE, and LANG to
+	  choose ASCII or Unicode output. "ascii => 0" now forces Unicode.
+	  (xzsxhcs, tsee/dumbbench #11 and #12)
+
+6.001 2026-12-21T10:23:09Z
 	* Fix compilation on threaded OpenBSD by not defining _POSIX_C_SOURCE
 	  before perl.h on BSD platforms.
 	* Removed Param::Util (Graham Ollis, #24)
