@@ -355,6 +355,10 @@ A defined C<ascii> option forces ASCII (true) or Unicode (false).
 Otherwise, use ASCII on C<MSWin32> or if the first non-empty value of
 C<LC_ALL>, C<LC_CTYPE>, and C<LANG> does not indicate UTF-8.
 
+The order of the variables comes from section 8.2, "Internationalization
+Variables", of POSIX.1-2024:
+L<https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap08.html#tag_08_02>.
+
 =back
 
 Options accepted by reporting functions include C<ascii>, C<float>,
