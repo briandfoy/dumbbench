@@ -1,6 +1,6 @@
 Revision history for Perl module Dumbbench
 
-0.602 Not Released
+0.602 2027-01-01T19:23:45Z
 	* Go back to 0.x version numbers. The previous release, 6.001,
 	  should have been 0.601.
 	* Fix an undefined value warning in Benchmark::Dumb when the
