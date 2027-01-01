@@ -24,6 +24,7 @@ our @EXPORT_OK = qw(
   timediff timestr timesum
 );
 our %EXPORT_TAGS = (all => [@EXPORT, @EXPORT_OK]);
+our $Float;
 
 # strip out :hireswallclock
 sub import {
@@ -44,6 +45,7 @@ sub _dumbbench_from_count {
   if (int($count) != $count) {
     $opt{target_rel_precision} = $count - int($count);
   }
+  $opt{float} = $Float ? 1 : 0 if defined $Float;
 
   return Dumbbench->new(
     # TODO configurable default settings?
@@ -330,6 +332,12 @@ Benchmark::Dumb - Benchmark.pm compatibility layer for Dumbbench
       slow => 'slow code',
     }
   );
+
+  # pass float => 1 to Dumbbench
+  {
+    local $Benchmark::Dumb::Float = 1;
+    cmpthese( 0.05, { fast => 'fast code', slow => 'slow code' } );
+  }
   # etc
 
 =head1 DESCRIPTION
@@ -560,6 +568,24 @@ C<timestr($b)> was a function in the original C<Benchmark>
 module and may be called as a function on a C<Benchmark::Dumb>
 object as well. It is available for importing into your
 namespace.
+
+=head1 VARIABLES
+
+=head2 $Benchmark::Dumb::Float
+
+The C<float> argument for C<< Dumbbench->new >>:
+
+  $Benchmark::Dumb::Float = 1;
+
+This is a plain true or false check, just like standard Perl. A true value
+passes C<< float => 1 >>, and a false but defined value passes
+C<< float => 0 >>. If it's undefined, which is the default, C<float> isn't
+passed at all.
+
+As in the rest of Perl, the only false strings are the empty string and
+C<'0'>. Other strings that look like zero, such as C<'00'>, C<'0.0'>, and
+C<'0E0'>, are true, so they pass C<< float => 1 >>. The number C<0E0>, with
+no quotes, is the same as C<0>, so it's false.
 
 =head1 ALGORITHMS AND REFERENCES
 

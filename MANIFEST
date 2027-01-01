@@ -53,6 +53,7 @@ t/080_harness_v2.t
 t/090_interleaved_fork.t
 t/100_bdumb.t
 t/110_bdumb_cmpthese.t
+t/115_bdumb_float.t
 t/120_compare_rope.t
 t/130_reporting.t
 t/140_baselines_cli.t
