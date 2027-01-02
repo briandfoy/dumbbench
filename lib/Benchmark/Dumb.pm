@@ -179,7 +179,7 @@ sub cmpthese {
       # skip the uncertainty if it's less than one permille
       # absolute or relative
       if ($cmp->raw_error->[0] < 1.e-1
-          or ($cmp->raw_error->[0]+1.e-15)/$cmp->raw_number < 1.e-3)
+          or $cmp->raw_error->[0] < 1.e-3*abs($cmp->raw_number))
       {
         my $rounded = Number::WithError::round_a_number($cmp->raw_number, -1);
         push @row, sprintf('%.1f', $rounded) . '%';

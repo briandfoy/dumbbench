@@ -1,6 +1,6 @@
 use strict;
 use warnings;
-use Test::More tests => 18;
+use Test::More tests => 20;
 use Capture::Tiny qw(capture);
 use Benchmark::Dumb qw(:all :hireswallclock);
 use Dumbbench::Result;
@@ -72,4 +72,19 @@ like($out_tbl, qr/slow.*mid.*fast/s, 'printed cmpthese lists all instances');
   # the rates can come in either order, so find the cell with an uncertainty
   my ($cell) = grep { /\+-/ } map { @$_ } @$rows;
   is($cell, '0+-40%', 'a difference that rounds to zero is shown as a percentage');
+}
+
+# 7. A negative percentage has its uncertainty
+{
+  my $rows = cmpthese($results, undef, 'none');
+  is($rows->[1][4], '-50+-0.71%', 'slow vs mid shows the uncertainty');
+}
+
+# 8. Identical times can be compared
+{
+  my $rows = cmpthese({
+    one => $mk->('one', 1.000e-07, 2.8e-08),
+    two => $mk->('two', 1.000e-07, 2.8e-08),
+  }, undef, 'none');
+  is($rows->[1][4], '0+-40%', 'identical times show a zero difference');
 }
