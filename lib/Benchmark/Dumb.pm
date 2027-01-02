@@ -2,6 +2,7 @@ package Benchmark::Dumb;
 use strict;
 use warnings;
 use Dumbbench;
+use Math::BigFloat;
 use Carp ();
 
 our @CARP_NOT = qw(
@@ -280,6 +281,11 @@ sub timestr {
   }
   $rel = sprintf("\%.${digits}f", $rel);
 
+  if ($Float) {
+    $time = Math::BigFloat->new($time)->bstr;
+    $err = Math::BigFloat->new($err)->bstr;
+  }
+
   my $rate = $self->_rate_str;
   my $str = "$time +- $err wallclock secs ($rel%) @ ($rate)/s (n=" . $res->nsamples . ")";
 
@@ -300,6 +306,9 @@ sub _rate_str {
   my $ps_format = "%${digit}g";
   my $err = $per_sec->error->[0];
   $err = 0 unless defined $err;
+  if ($Float) {
+    return Math::BigFloat->new($per_sec->number)->bstr . ' +- ' . Math::BigFloat->new($err)->bstr;
+  }
   my $ps_string = sprintf("$ps_format +- $ps_format", $per_sec->number*1., $err);
   return $ps_string;
 }
@@ -582,6 +591,10 @@ This is a plain true or false check, just like standard Perl. A true value
 passes C<< float => 1 >>, and a false but defined value passes
 C<< float => 0 >>. If it's undefined, which is the default, C<float> isn't
 passed at all.
+
+A true value also makes C<timestr>, C<timethis>, C<timethese>, and
+C<cmpthese> show decimal numbers instead of scientific notation, such as
+C<0.0000000574> instead of C<5.74e-08>.
 
 As in the rest of Perl, the only false strings are the empty string and
 C<'0'>. Other strings that look like zero, such as C<'00'>, C<'0.0'>, and

@@ -89,6 +89,7 @@ my %WriteMakefile = (
 		'Class::XSAccessor' => '1.05',
 		'Devel::CheckOS'    => '0',
 		'JSON::PP'          => '0',
+		'Math::BigFloat'    => '0',
 		'Number::WithError' => '1.00',
 		'parent'            => '0',
 		'Scalar::Util'      => '0',

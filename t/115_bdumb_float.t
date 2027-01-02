@@ -9,7 +9,8 @@
 =head1 DESCRIPTION
 
 These tests check the C<float> argument that L<Benchmark::Dumb> passes to
-C<< Dumbbench->new >>. They stop there, so no benchmark runs.
+C<< Dumbbench->new >>, and that the reports don't have scientific notation
+when C<$Float> is true. No benchmark runs.
 
 =head1 TESTS
 
@@ -20,6 +21,7 @@ C<< Dumbbench->new >>. They stop there, so no benchmark runs.
 use strict;
 use warnings;
 
+use Capture::Tiny qw(capture);
 use Test::More;
 
 # Returns the float argument that Dumbbench->new gets. It stops there, so no
@@ -36,6 +38,21 @@ sub float_passed {
 	eval { Benchmark::Dumb::timeit( 6, sub { 1 } ) };
 
 	return $passed;
+	}
+
+# Returns a result with a fixed time, so the reports don't depend on the
+# machine.
+sub fixed_result {
+	my( $timing, $uncertainty ) = @_;
+
+	return Benchmark::Dumb->_new(
+		'name'   => '',
+		'result' => Dumbbench::Result->new(
+			'timing'      => $timing,
+			'uncertainty' => $uncertainty,
+			'nsamples'    => 100,
+			),
+		);
 	}
 
 =item * load
@@ -117,6 +134,33 @@ subtest 'argument passing' => sub {
 			local $Benchmark::Dumb::Float = 'fred';
 			is float_passed(), 1, 'fred passes 1';
 			};
+		};
+	};
+
+=item * reports
+
+The reports don't have scientific notation when C<$Float> is true. These use
+fixed results, so they don't depend on the machine.
+
+=cut
+
+subtest 'reports' => sub {
+	my $scientific = qr/\de[+-]?\d/i;
+
+	subtest 'timestr' => sub {
+		local $Benchmark::Dumb::Float = 1;
+		unlike fixed_result( 4.67e-08, 7e-10 )->timestr, $scientific, 'timestr has no scientific notation';
+		};
+
+	subtest 'cmpthese' => sub {
+		local $Benchmark::Dumb::Float = 1;
+		my( $table ) = capture {
+			Benchmark::Dumb::cmpthese( {
+				'slow' => fixed_result( 0.10, 0.001 ),
+				'fast' => fixed_result( 4.67e-08, 7e-10 ),
+				} );
+			};
+		unlike $table, $scientific, 'the table has no scientific notation';
 		};
 	};
 
