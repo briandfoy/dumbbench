@@ -288,7 +288,8 @@ sub timestr {
 
 sub _rate_str {
   my $self = shift;
-  my $per_sec = shift || $self->_rate;
+  my $per_sec = shift;
+  $per_sec = $self->_rate unless defined $per_sec;
 
   # The joys of people-not-enjoying-scientific-notation
   my $digit = $per_sec->significant_digit;
